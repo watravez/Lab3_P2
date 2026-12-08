@@ -1,0 +1,5 @@
+com\mycompany\crudmongo\ConexionMongo.class
+com\mycompany\crudmongo\Crudmongo.class
+com\mycompany\crudmongo\ClienteDAO.class
+com\mycompany\crudmongo\FrmClientes$1.class
+com\mycompany\crudmongo\FrmClientes.class
