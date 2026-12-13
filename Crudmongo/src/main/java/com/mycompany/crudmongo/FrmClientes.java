@@ -1,7 +1,11 @@
 package com.mycompany.crudmongo;
 
 import com.mycompany.crudmongo.ClienteDAO;
+import java.awt.Image;
+import javax.swing.Icon;
+import javax.swing.ImageIcon;
 import javax.swing.JOptionPane;
+import javax.swing.UIManager;
 import javax.swing.table.DefaultTableModel;
 import org.bson.Document;
 
@@ -118,7 +122,22 @@ public class FrmClientes extends javax.swing.JFrame {
             new String [] {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
-        ));
+        ) {
+            Class[] types = new Class [] {
+                java.lang.Integer.class, java.lang.Object.class, java.lang.Object.class, java.lang.Object.class
+            };
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false
+            };
+
+            public Class getColumnClass(int columnIndex) {
+                return types [columnIndex];
+            }
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
         tblClientes.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
                 tblClientesMouseClicked(evt);
@@ -143,10 +162,9 @@ public class FrmClientes extends javax.swing.JFrame {
                 .addGap(155, 155, 155)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                     .addComponent(txtEdad, javax.swing.GroupLayout.DEFAULT_SIZE, 188, Short.MAX_VALUE)
-                    .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                        .addComponent(txtId, javax.swing.GroupLayout.DEFAULT_SIZE, 188, Short.MAX_VALUE)
-                        .addComponent(txtNombre)
-                        .addComponent(txtCiudad)))
+                    .addComponent(txtId, javax.swing.GroupLayout.DEFAULT_SIZE, 188, Short.MAX_VALUE)
+                    .addComponent(txtNombre)
+                    .addComponent(txtCiudad))
                 .addGap(175, 175, 175))
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -229,33 +247,82 @@ public class FrmClientes extends javax.swing.JFrame {
              Integer.parseInt(txtEdad.getText())
          );
 
-         cargarTabla();
-         JOptionPane.showMessageDialog(this, "Cliente actualizado");
+        cargarTabla();
+        Icon icono = UIManager.getIcon("OptionPane.questionIcon");
+
+        JOptionPane.showMessageDialog(
+            null,
+            "Informacion Actualizada",
+            "Actualizacion de Datos",
+            JOptionPane.PLAIN_MESSAGE,
+            icono);
     }//GEN-LAST:event_btnActualizarActionPerformed
 
     private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
+        if (txtNombre.getText().trim().isEmpty() || txtCiudad.getText().trim().isEmpty() 
+                || txtEdad.getText().trim().isEmpty()) {
+            JOptionPane.showMessageDialog(
+                null,
+                "Llene Todos los Campos",
+                "Campos Vacios",
+                JOptionPane.WARNING_MESSAGE);
+        }
         dao.insertar(
         txtNombre.getText(),
         txtCiudad.getText(),
         Integer.parseInt(txtEdad.getText())
         );
-        JOptionPane.showMessageDialog(this, "Cliente guardado");
+        JOptionPane.showMessageDialog(
+            null,
+            "Informacion Guardada Correctamente",
+            "Guardado",
+            JOptionPane.INFORMATION_MESSAGE
+        );
         borrarTexto();
         cargarTabla();
     }//GEN-LAST:event_btnGuardarActionPerformed
 
     private void btnEliminarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarActionPerformed
         if (txtId.getText().isEmpty()) {
-        JOptionPane.showMessageDialog(this, "Seleccione un registro");
+            ImageIcon iconoOriginal = new ImageIcon("errorelim.png");
+
+            Image imagenIcono = iconoOriginal.getImage()
+                    .getScaledInstance(40, 40, Image.SCALE_SMOOTH);
+
+            ImageIcon icono = new ImageIcon(imagenIcono);
+
+            JOptionPane.showMessageDialog(
+                    null,
+                    "Seleccione un Registro",
+                    "Error al Eliminar",
+                    JOptionPane.PLAIN_MESSAGE,
+                    icono);
         return;
     }
 
-        dao.eliminar(txtId.getText());
-        cargarTabla();
+        //dao.eliminar(txtId.getText());
+        //cargarTabla();
         //limpiarCampos();
-        borrarTexto();
+        //borrarTexto();
 
-        JOptionPane.showMessageDialog(this, "Cliente eliminado");
+        String[] opciones = {"Sí", "No"};
+       
+        int respuesta = JOptionPane.showOptionDialog(
+            null,
+            "¿Desea eliminar este registro?",
+            "Confirmar eliminación",
+            JOptionPane.DEFAULT_OPTION,
+            JOptionPane.WARNING_MESSAGE,
+            null,
+            opciones,
+            opciones[1]
+        );
+        if (respuesta == 0) {
+            dao.eliminar(txtId.getText());
+            cargarTabla();
+            //limpiarCampos();
+            borrarTexto();
+        }
     }//GEN-LAST:event_btnEliminarActionPerformed
 
     private void btnLimpiarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLimpiarActionPerformed
